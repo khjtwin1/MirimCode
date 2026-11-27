@@ -1,0 +1,101 @@
+/* ===== base.css : 색, 글꼴, 태그 자체의 기본 모양 (body, 링크, 입력창, 버튼 등) ===== */
+
+/* ---- 색 변수: 여기 값만 바꾸면 사이트 전체 색이 바뀐다 (사용할 때는 var(이름)) ---- */
+:root {
+  --ink: #0f172a;          /* 글자, 상단 메뉴 배경 (아주 진한 남색) */
+  --page: #eef1f6;         /* 페이지 배경 (연한 푸른 회색) */
+  --surface: #ffffff;      /* 카드, 표 배경 */
+  --line: #d8dfeb;         /* 테두리, 구분선 */
+  --muted: #64708a;        /* 보조 설명 글자색 */
+  --primary: #2b44e6;      /* 메인 색 (버튼, 링크) */
+  --primary-dark: #1f33b8; /* 버튼에 마우스를 올렸을 때 */
+  --highlight: #ffe14d;    /* 포인트 노랑 (로고 커서, 현재 메뉴 표시) */
+  --good: #15803d;         /* 정답, 쉬움 */
+  --bad: #c62828;          /* 오답, 에러 */
+  --warn: #b45309;         /* 시간 초과, 보통 */
+  --hard: #7c2bd9;         /* 어려움 */
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; /* 코드용 고정폭 글꼴 */
+}
+
+/* 페이지 전체 기본 설정 */
+body {
+  margin: 0;                                   /* 브라우저 기본 바깥 여백 제거 */
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;                            /* 줄 간격 */
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* 제목 글자 */
+h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+h3 { margin: 22px 0 6px; font-size: 16px; }
+h3:first-child { margin-top: 0; }              /* 카드 맨 위 제목은 위쪽 여백 없이 */
+h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); }
+
+/* 링크는 메인 색, 마우스를 올리면 밑줄 */
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+/* 입력창 / 선택창 / 여러 줄 입력창 공통 모양 */
+input,
+select,
+textarea {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;                          /* 모서리를 둥글게 */
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+/* 키보드로 이동했을 때 / 클릭했을 때 현재 위치를 보여 주는 테두리 */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(43, 68, 230, 0.35);
+  outline-offset: 1px;
+}
+
+/* 버튼 공통 모양 (메인 색 배경 + 흰 글씨) */
+button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;                             /* 마우스를 올리면 손가락 모양 */
+}
+button:hover { background: var(--primary-dark); }
+
+/* 채점 중처럼 비활성화된 버튼은 흐리게 */
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 예제 입출력, 채점 메시지를 보여주는 <pre> 상자 (코드용 글꼴) */
+pre {
+  margin: 4px 0;
+  padding: 10px 12px;
+  background: #f4f6fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre-wrap;                       /* 줄바꿈은 유지하되 너무 길면 자동으로 접기 */
+}
+
+/* 자주 쓰는 글자 스타일 */
+.error { color: var(--bad); font-weight: 600; }  /* 에러 메시지(빨강) */
+.muted { color: var(--muted); }                  /* 보조 설명(회색) */
+.pre { white-space: pre-wrap; }                  /* 문제 설명의 줄바꿈 유지 */

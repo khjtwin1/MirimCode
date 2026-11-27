@@ -1,75 +1,72 @@
-# React + TypeScript + Vite
+# MirimCode - 미림마고 코딩테스트 사이트
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+미림마고 학생들을 위한 코딩테스트(문제 풀이/자동 채점) 웹 서비스입니다.
 
-Currently, two official plugins are available:
+## 기술 스택
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| 구분 | 사용 기술 |
+| --- | --- |
+| 프론트엔드 | React 19, JavaScript, Vite, React Router |
+| API 서버 | Node.js, Express, JWT |
+| 채점 | Judge0 API (외부 코드 실행 API) |
+| DB | MySQL (3NF) |
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 구조
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+MirimCodeJ/
+├─ db/mirimcode.sql      # 스키마 + 샘플 데이터
+├─ server/               # Express API 서버 (포트 4000)
+└─ src/                  # React 프론트 (포트 5173)
+   ├─ pages/             # 화면(페이지) 컴포넌트
+   └─ styles/            # CSS (base / layout / pages)
 ```
+
+제출 흐름: 프론트 → Express(`/api/problems/:id/submissions`) → DB의 테스트케이스를 Judge0 API로 한 번에 제출(batch) 후 결과 조회 → 정답/오답/시간초과/런타임에러로 변환 → DB `submissions`에 저장 → 프론트에 반환
+
+## 실행 방법 (로컬)
+
+### 1. DB
+
+```bash
+mysql -u root -p < db/mirimcode.sql
+```
+
+### 2. API 서버
+
+```bash
+cd server
+cp .env.example .env     # DB_USER, DB_PASSWORD, JUDGE0_API_KEY 등을 본인 환경에 맞게 수정
+npm install
+npm run dev
+```
+
+### 3. 프론트
+
+```bash
+npm install
+npm run dev
+```
+
+http://localhost:5173 접속 → 테스트 계정 `1101` / `test1234` 또는 회원가입
+
+## 주요 기능
+
+- 회원가입 / 로그인 (bcrypt 해시 + JWT)
+- 문제 목록 (난이도·태그·제목 필터, 푼 문제 표시) / 문제 상세
+- 코드 제출 및 Judge0 API 자동 채점 (정답 / 오답 / 시간 초과 / 런타임 에러), C·Java·JavaScript·Python 지원
+- 제출 내역 (제출 코드 보기, 내 제출 기록 삭제)
+- 마이페이지 (푼 문제 수, 총 제출, 정답률, 푼 문제 목록, 이름 수정, 비밀번호 변경, 회원 탈퇴)
+
+## CRUD
+
+| 구분 | 기능 | API |
+| --- | --- | --- |
+| C 생성 | 회원가입 / 코드 제출 | `POST /api/auth/signup`, `POST /api/problems/:id/submissions` |
+| R 조회 | 문제 목록·상세, 제출 내역, 마이페이지 | `GET /api/problems`, `GET /api/submissions`, `GET /api/me` 등 |
+| U 수정 | 이름 수정 / 비밀번호 변경 | `PUT /api/me`, `PUT /api/me/password` |
+| D 삭제 | 제출 기록 삭제 / 회원 탈퇴 | `DELETE /api/submissions/:id`, `DELETE /api/me` |
+
+## DB 테이블
+
+`users`, `difficulties`, `tags`, `problems`, `problem_tags`, `test_cases`, `languages`, `verdicts`, `submissions`

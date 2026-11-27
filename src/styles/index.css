@@ -1,0 +1,4 @@
+/* ===== index.css : 모든 CSS 파일을 한 곳에서 불러오는 파일 (main.jsx 에서 이 파일만 import) ===== */
+@import "./base.css";     /* 태그 기본 모양 */
+@import "./layout.css";   /* 화면 배치 */
+@import "./pages.css";    /* 페이지별 모양 */
