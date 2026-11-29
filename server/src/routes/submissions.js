@@ -1,4 +1,4 @@
-// 제출 내역 API (/api/submissions/...) : 내가 제출한 기록만 조회/삭제할 수 있다
+// 제출 내역 API (/api/submissions/...) : 내가 제출한 기록만 조회할 수 있다
 import { Router } from 'express';
 import { db } from '../db.js';
 import { requireAuth } from '../middleware.js';
@@ -9,18 +9,24 @@ const router = Router();
 router.use(requireAuth);
 
 // GET /api/submissions : 내 제출 내역 (최신순, 최대 100개)
-// 선택: ?problemId=3 을 붙이면 그 문제의 제출만 보여 준다
+// 선택: ?problemId=3 을 붙이면 그 문제의 제출만, ?q=합 을 붙이면 제목에 "합"이 들어간 문제의 제출만 보여 준다
 router.get('/', function (req, res) {
   const userId = res.locals.userId;
   const problemId = Number(req.query.problemId); // 없으면 NaN
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''; // 검색어. 없으면 빈 글자
 
   // 기본 조건은 "내 제출"(user_id). problemId 가 있으면 조건을 하나 더 붙인다
   const params = [userId];
   let extra = '';
 
   if (problemId) {
-    extra = 'AND s.problem_id = ?';
+    extra += ' AND s.problem_id = ?';
     params.push(problemId);
+  }
+
+  if (q) {
+    extra += ' AND p.title LIKE ?'; // 제목에 검색어가 포함된 문제 (? 자리에는 아래 params 값이 들어간다)
+    params.push('%' + q + '%');
   }
 
   // submissions 에 문제(problems), 언어(languages), 결과(verdicts)를 JOIN 해서 이름/라벨까지 함께 가져온다
@@ -82,28 +88,6 @@ router.get('/:id', function (req, res) {
     }
 
     res.json({ id: rows[0].id, code: rows[0].code });
-  });
-});
-
-// DELETE /api/submissions/:id : 내 제출 기록 삭제 (본인 것만)
-router.delete('/:id', function (req, res) {
-  const userId = res.locals.userId;
-
-  // WHERE 에 user_id 조건도 함께 넣어서, 남의 제출 번호를 보내도 지워지지 않게 막는다
-  const sql = 'DELETE FROM submissions WHERE id = ? AND user_id = ?';
-
-  db.query(sql, [Number(req.params.id), userId], function (err, result) {
-    if (err) {
-      console.log(err);
-      return res.status(500).json({ message: '제출 기록을 삭제하지 못했습니다.' });
-    }
-
-    // result.affectedRows = 실제로 지워진 행 수. 0 이면 없는 번호이거나 남의 제출이라는 뜻
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: '제출 내역을 찾을 수 없습니다.' });
-    }
-
-    res.json({ message: '삭제했습니다.' });
   });
 });
 
