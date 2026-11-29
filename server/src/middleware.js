@@ -1,7 +1,8 @@
-// 미들웨어: 요청이 각 API 에 도착하기 전에 먼저 거치는 공통 처리 (로그인 확인)
+// 미들웨어: 요청이 각 API 에 도착하기 전에 먼저 거치는 공통 처리 (로그인 확인, 관리자 확인)
 
 import jwt from 'jsonwebtoken';
 import { config } from './config.js';
+import { db } from './db.js';
 
 // 요청 헤더의 토큰(JWT)을 검사해서 사용자 id 를 알려준다. 토큰이 없거나 잘못되었으면 0 을 돌려준다
 function readUserId(req) {
@@ -38,4 +39,22 @@ export function requireAuth(req, res, next) {
 
   res.locals.userId = userId; // 이후 API 에서 "누가 요청했는지" 알 수 있도록 저장
   next();
+}
+
+// 관리자만 통과시키는 API 용. 반드시 requireAuth 다음에 사용한다 (그래야 res.locals.userId 가 있다)
+// 토큰에는 권한을 넣지 않고 매번 DB 에서 role 을 확인한다 -> 권한이 바뀌면 바로 적용되고, 토큰을 조작해도 소용없다
+export function requireAdmin(req, res, next) {
+  db.query('SELECT role FROM users WHERE id = ?', [res.locals.userId], function (err, rows) {
+    if (err) {
+      console.log(err);
+      return res.status(500).json({ message: '권한을 확인하지 못했습니다.' });
+    }
+
+    // 사용자가 없거나 role 이 'admin' 이 아니면 403(권한 없음)
+    if (rows.length === 0 || rows[0].role !== 'admin') {
+      return res.status(403).json({ message: '관리자만 사용할 수 있습니다.' });
+    }
+
+    next(); // 관리자 확인 완료 -> 다음 처리로
+  });
 }

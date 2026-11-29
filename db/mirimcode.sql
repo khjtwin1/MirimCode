@@ -1,12 +1,13 @@
 CREATE DATABASE IF NOT EXISTS mirimcode;
 USE mirimcode;
 
--- 회원 (사용: routes/auth.ts, routes/me.ts)
+-- 회원 (사용: routes/auth.js, routes/me.js)
 CREATE TABLE IF NOT EXISTS users (
   id            INT          PRIMARY KEY NOT NULL AUTO_INCREMENT,  -- 기본키: 자동 증가
   student_no    VARCHAR(20)  UNIQUE KEY NOT NULL,                  -- 학번 (로그인 ID)
   name          VARCHAR(30)  NOT NULL,
   password_hash VARCHAR(100) NOT NULL,                             -- 비밀번호 암호화한 값
+  role          VARCHAR(10)  NOT NULL DEFAULT 'user',              -- 권한: 'user' 학생 / 'admin' 관리자
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP    -- 가입 시각
 );
 
@@ -22,7 +23,7 @@ CREATE TABLE IF NOT EXISTS tags (
   name VARCHAR(30) UNIQUE KEY NOT NULL
 );
 
--- 문제 (사용: routes/problems.ts)
+-- 문제 (사용: routes/problems.js)
 CREATE TABLE IF NOT EXISTS problems (
   id            INT          PRIMARY KEY NOT NULL AUTO_INCREMENT,
   title         VARCHAR(100) NOT NULL,
@@ -75,7 +76,7 @@ CREATE TABLE IF NOT EXISTS verdicts (
 );
 
 -- 제출 기록 (누가 / 어떤 문제를 / 어떤 언어로 / 어떤 코드를 냈고 / 결과가 무엇인지)
--- 사용: 제출(routes/problems.ts), 제출 내역(routes/submissions.ts), 마이페이지 통계(routes/me.ts)
+-- 사용: 제출(routes/problems.js), 제출 내역(routes/submissions.js), 마이페이지 통계(routes/me.ts)
 CREATE TABLE IF NOT EXISTS submissions (
   id          INT      PRIMARY KEY NOT NULL AUTO_INCREMENT,
   user_id     INT      NOT NULL,                       -- 외래키: 제출한 사람 (users.id)
@@ -120,6 +121,10 @@ INSERT IGNORE INTO verdicts (id, code, label) VALUES
 -- 테스트 계정: 학번 1101 / 비밀번호 test1234
 INSERT IGNORE INTO users (id, student_no, name, password_hash) VALUES
   (1, '1101', '테스트', '$2a$10$oPwiYiEBGwImRwLk1nR.7.65GA97uD9e3T04GzwanfQoTAC96xZHS');
+
+-- 관리자 계정: 학번 admin / 비밀번호 admin1234 (role 이 'admin' 이라서 관리자 페이지를 쓸 수 있다)
+INSERT IGNORE INTO users (id, student_no, name, password_hash, role) VALUES
+  (2, 'admin', '관리자', '$2a$10$mv/dxnkNV97x.dHmlp4Z8OiUJaG.spRW4sHvsQnf4MUu5pv7D46vy', 'admin');
 
 -- 문제 (1~8번: 기본 문제 / 9~29번: 자료구조 수업 퀴즈 / 30~42번: 1학년 Java 수행평가)
 INSERT IGNORE INTO problems (id, title, description, input_desc, output_desc, difficulty_id, time_limit_ms) VALUES

@@ -66,7 +66,7 @@ router.post('/signup', function (req, res) {
       //    result.insertId = 방금 만들어진 사용자의 id
       res.status(201).json({
         token: makeToken(result.insertId),
-        user: { id: result.insertId, studentNo: studentNo.trim(), name: name.trim() },
+        user: { id: result.insertId, studentNo: studentNo.trim(), name: name.trim(), role: 'user' },
       });
     });
   });
@@ -82,7 +82,7 @@ router.post('/login', function (req, res) {
   }
 
   // 학번으로 사용자를 찾는다
-  const sql = 'SELECT id, student_no, name, password_hash FROM users WHERE student_no = ?';
+  const sql = 'SELECT id, student_no, name, password_hash, role FROM users WHERE student_no = ?';
 
   db.query(sql, [studentNo.trim()], function (err, results) {
     if (err) {
@@ -107,7 +107,7 @@ router.post('/login', function (req, res) {
 
     res.json({
       token: makeToken(user.id),
-      user: { id: user.id, studentNo: user.student_no, name: user.name },
+      user: { id: user.id, studentNo: user.student_no, name: user.name, role: user.role },
     });
   });
 });

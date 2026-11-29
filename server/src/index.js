@@ -8,6 +8,7 @@ import metaRouter from './routes/meta.js';
 import problemsRouter from './routes/problems.js';
 import submissionsRouter from './routes/submissions.js';
 import meRouter from './routes/me.js';
+import adminRouter from './routes/admin.js';
 
 const app = express(); // Express 서버 만들기
 app.use(cors()); // 다른 주소(프론트 5173)에서 오는 요청을 허용
@@ -20,6 +21,7 @@ app.use('/api/meta', metaRouter); // 난이도/태그/언어 목록
 app.use('/api/problems', problemsRouter); // 문제 목록/상세, 코드 제출
 app.use('/api/submissions', submissionsRouter); // 제출 내역
 app.use('/api/me', meRouter); // 마이페이지
+app.use('/api/admin', adminRouter); // 관리자: 문제 등록/수정/삭제
 
 // 서버를 켜기 전에 DB 에 연결되는지 먼저 확인한다 (SELECT 1 은 연결 테스트용 간단한 SQL)
 db.query('SELECT 1', function (err) {
