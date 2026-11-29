@@ -16,7 +16,6 @@
 ```
 MirimCodeJ/
 ├─ db/mirimcode.sql      # 스키마 + 샘플 데이터
-├─ db/add_admin.sql      # (이미 만든 DB 용) 관리자 기능 추가
 ├─ server/               # Express API 서버 (포트 4000)
 └─ src/                  # React 프론트 (포트 5173)
    ├─ pages/             # 화면(페이지) 컴포넌트
