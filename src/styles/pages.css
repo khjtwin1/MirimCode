@@ -102,6 +102,44 @@ td a:hover { color: var(--primary); }
 .verdict.TLE { color: var(--warn); }              /* 시간 초과: 주황 */
 .result.WA, .result.RE, .result.TLE { color: var(--ink); }  /* 결과 상자 안 설명 글자는 기본색 */
 
+/* ---- 관리자: 문제 등록/수정 폼 ---- */
+.admin-form label {                            /* 라벨 글자 위, 입력창 아래로 쌓기 */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.admin-form .row {                             /* 입력칸 여러 개를 가로로 나란히 */
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-form .row > label { flex: 1; min-width: 200px; }
+.admin-form textarea { font-family: var(--mono); font-size: 13px; resize: vertical; }
+
+.admin-form .check {                           /* 체크박스 + 글자를 한 줄로 */
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+.tag-pick { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+
+.case {                                        /* 테스트케이스 한 묶음 */
+  padding: 12px 14px 2px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfd;
+}
+.case-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.case-head button { margin-left: auto; padding: 4px 10px; }
+
 /* ---- 마이페이지: 내 정보 관리 폼 (입력창 + 버튼을 한 줄로) ---- */
 .inline-form {
   display: flex;
