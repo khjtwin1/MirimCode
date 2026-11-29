@@ -1,6 +1,5 @@
 // 마이페이지 API (로그인 필수)
 //   GET    /api/me          : 내 정보 + 풀이 통계 + 푼 문제 목록   (R 조회)
-//   PUT    /api/me          : 이름 수정                            (U 수정)
 //   PUT    /api/me/password : 비밀번호 변경                        (U 수정)
 //   DELETE /api/me          : 회원 탈퇴                            (D 삭제)
 import { Router } from 'express';
@@ -78,29 +77,6 @@ router.get('/', requireAuth, function (req, res) {
         });
       });
     });
-  });
-});
-
-// PUT /api/me : 이름 수정
-router.put('/', requireAuth, function (req, res) {
-  const userId = res.locals.userId;
-  const name = req.body.name;
-
-  // 이름이 글자가 아니거나 비어 있거나 너무 길면(DB 는 30자까지) 400(잘못된 요청)
-  if (typeof name !== 'string' || name.trim() === '' || name.trim().length > 30) {
-    return res.status(400).json({ message: '이름은 1~30자로 입력해주세요.' });
-  }
-
-  // UPDATE: 이미 있는 행의 값을 바꾼다. WHERE id = ? 를 빼먹으면 모든 회원의 이름이 바뀌므로 꼭 필요하다
-  const sql = 'UPDATE users SET name = ? WHERE id = ?';
-
-  db.query(sql, [name.trim(), userId], function (err) {
-    if (err) {
-      console.log(err);
-      return res.status(500).json({ message: '이름을 수정하지 못했습니다.' });
-    }
-
-    res.json({ name: name.trim() }); // 프론트가 화면에 바로 반영할 수 있도록 바뀐 이름을 돌려준다
   });
 });
 

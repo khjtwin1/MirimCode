@@ -1,4 +1,4 @@
-// 마이페이지 (/me) : 내 정보, 풀이 통계, 푼 문제 목록 + 이름 수정 / 비밀번호 변경 / 회원 탈퇴 (로그인 필요)
+// 마이페이지 (/me) : 내 정보, 풀이 통계, 푼 문제 목록 + 비밀번호 변경 / 회원 탈퇴 (로그인 필요)
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
@@ -8,11 +8,10 @@ export default function MyPage() {
   const [data, setData] = useState(null); // 서버에서 받은 마이페이지 데이터
   const [error, setError] = useState('');
 
-  const { updateName, logout } = useAuth(); // 이름 바꾸기 / 로그아웃 (AuthProvider 에서 가져옴)
+  const { logout } = useAuth(); // 로그아웃 (AuthProvider 에서 가져옴)
   const navigate = useNavigate();
 
   // 설정 폼 입력값과 안내 메시지 (메시지는 성공/실패를 구분하려고 { ok, text } 로 저장)
-  const [newName, setNewName] = useState('');
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [withdrawPw, setWithdrawPw] = useState('');
@@ -25,20 +24,6 @@ export default function MyPage() {
       .then(setData)
       .catch((e) => setError(e.message));
   }, []);
-
-  // [수정] 이름 수정: PUT /api/me
-  const onChangeName = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await api.put('/me', { name: newName });
-      updateName(res.name); // 상단 메뉴의 이름도 바꾼다
-      setData({ ...data, user: { ...data.user, name: res.name } }); // 이 화면의 이름도 바로 바꾼다
-      setNewName('');
-      setMsg({ ok: true, text: '이름을 수정했습니다.' });
-    } catch (err) {
-      setMsg({ ok: false, text: err.message });
-    }
-  };
 
   // [수정] 비밀번호 변경: PUT /api/me/password
   const onChangePassword = async (e) => {
@@ -122,21 +107,11 @@ export default function MyPage() {
         )}
       </section>
 
-      {/* 내 정보 관리: 수정(이름, 비밀번호) / 삭제(회원 탈퇴) */}
+      {/* 내 정보 관리: 수정(비밀번호) / 삭제(회원 탈퇴) */}
       <section className="card">
         <h3>내 정보 관리</h3>
         {/* msg 가 있으면 성공은 초록, 실패는 빨강으로 표시 */}
         {msg && <p className={msg.ok ? 'ok' : 'error'}>{msg.text}</p>}
-
-        <form className="inline-form" onSubmit={onChangeName}>
-          <input
-            placeholder="새 이름"
-            autoComplete="off"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-          />
-          <button type="submit">이름 수정</button>
-        </form>
 
         <form className="inline-form" onSubmit={onChangePassword}>
           <input

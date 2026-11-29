@@ -45,15 +45,8 @@ export default function AuthProvider({ children }) {
     setUser(null);
   };
 
-  // 이름을 수정했을 때: 저장해 둔 사용자 정보와 화면 상태를 새 이름으로 바꾼다 (상단 메뉴의 이름도 바뀜)
-  const updateName = (name) => {
-    const next = { ...user, name };
-    localStorage.setItem(USER_KEY, JSON.stringify(next));
-    setUser(next);
-  };
-
   // value 로 넘긴 값들을 자식 컴포넌트 어디서든 useAuth() 로 꺼내 쓸 수 있다
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, updateName }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>
   );
 }
