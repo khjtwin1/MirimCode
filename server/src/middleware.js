@@ -4,32 +4,32 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 import { db } from './db.js';
 
-// 요청 헤더의 토큰(JWT)을 검사해서 사용자 id 를 알려준다. 토큰이 없거나 잘못되었으면 0 을 돌려준다
+// 요청 헤더의 토큰(JWT)을 검사해서 사용자 id 를 알려줌. 토큰이 없거나 잘못되었으면 0 을 돌려줌
 function readUserId(req) {
-  const header = req.headers.authorization; // 프론트가 보낸 "Bearer 토큰" 형태의 헤더
+  const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
-    return 0; // 토큰이 없다 = 로그인 안 한 상태
+    return 0;
   }
 
-  const token = header.split(' ')[1]; // "Bearer " 뒤의 토큰 부분만 꺼낸다
+  const token = header.split(' ')[1];
 
   try {
-    // 서버의 비밀 문자열로 토큰이 진짜인지 확인한다 (위조되었거나 기간이 지났으면 에러가 발생)
+    // 서버의 비밀 문자열로 토큰이 진짜인지 확인함 (위조되었거나 기간이 지났으면 에러가 발생)
     const payload = jwt.verify(token, config.jwtSecret);
-    return payload.uid; // 토큰을 만들 때 넣어 둔 사용자 id
+    return payload.uid;
   } catch (error) {
-    return 0; // 잘못된 토큰
+    return 0;
   }
 }
 
-// 로그인 안 해도 통과하는 API 용. 로그인했으면 res.locals.userId 에 id 를 넣고, 아니면 0 을 넣는다
+// 로그인 안 해도 통과하는 API 용. 로그인했으면 res.locals.userId 에 id 를 넣고, 아니면 0 을 넣음
 // (예: 문제 목록은 누구나 볼 수 있지만, 로그인했다면 "푼 문제" 표시를 해 주기 위해 사용)
 export function optionalAuth(req, res, next) {
   res.locals.userId = readUserId(req);
-  next(); // 다음 처리로 넘어간다
+  next();
 }
 
-// 로그인이 꼭 필요한 API 용. 로그인 안 했으면 401(인증 필요) 에러를 보내고 여기서 멈춘다
+// 로그인이 꼭 필요한 API 용. 로그인 안 했으면 401(인증 필요) 에러를 보내고 여기서 멈춤
 export function requireAuth(req, res, next) {
   const userId = readUserId(req);
 
@@ -37,12 +37,12 @@ export function requireAuth(req, res, next) {
     return res.status(401).json({ message: '로그인이 필요합니다.' });
   }
 
-  res.locals.userId = userId; // 이후 API 에서 "누가 요청했는지" 알 수 있도록 저장
+  res.locals.userId = userId;
   next();
 }
 
-// 관리자만 통과시키는 API 용. 반드시 requireAuth 다음에 사용한다 (그래야 res.locals.userId 가 있다)
-// 토큰에는 권한을 넣지 않고 매번 DB 에서 role 을 확인한다 -> 권한이 바뀌면 바로 적용되고, 토큰을 조작해도 소용없다
+// 관리자만 통과시키는 API 용. 반드시 requireAuth 다음에 사용함 (그래야 res.locals.userId 가 있음)
+// 토큰에는 권한을 넣지 않고 매번 DB 에서 role 을 확인함 -> 권한이 바뀌면 바로 적용되고, 토큰을 조작해도 소용없음
 export function requireAdmin(req, res, next) {
   db.query('SELECT role FROM users WHERE id = ?', [res.locals.userId], function (err, rows) {
     if (err) {
@@ -55,6 +55,6 @@ export function requireAdmin(req, res, next) {
       return res.status(403).json({ message: '관리자만 사용할 수 있습니다.' });
     }
 
-    next(); // 관리자 확인 완료 -> 다음 처리로
+    next();
   });
 }

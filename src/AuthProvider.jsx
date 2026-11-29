@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { api, setToken } from './api';
 import { AuthContext } from './auth';
 
-// 새로고침해도 로그인이 유지되도록 사용자 정보를 localStorage 에 저장할 때 쓰는 이름
 const USER_KEY = 'mirimcode_user';
 
-// 저장해 둔 사용자 정보를 꺼낸다. 없거나 깨져 있으면 null (= 로그아웃 상태)
 function loadUser() {
   try {
     const raw = localStorage.getItem(USER_KEY);
@@ -16,7 +14,6 @@ function loadUser() {
   }
 }
 
-// 로그인/회원가입 API 가 돌려주는 값: 토큰(JWT) + 사용자 정보
 export default function AuthProvider({ children }) {
   // useState(loadUser): 처음 화면이 뜰 때 저장된 사용자 정보로 시작 -> 새로고침해도 로그인 유지
   const [user, setUser] = useState(loadUser);
@@ -28,24 +25,21 @@ export default function AuthProvider({ children }) {
     setUser(data.user);
   };
 
-  // 로그인: 서버에 학번/비밀번호를 보내고, 맞으면 세션 저장 (틀리면 에러가 던져져 페이지에서 처리)
   const login = async (studentNo, password) => {
     saveSession(await api.post('/auth/login', { studentNo, password }));
   };
 
-  // 회원가입: 가입이 끝나면 바로 로그인된 상태가 된다
   const signup = async (studentNo, name, password) => {
     saveSession(await api.post('/auth/signup', { studentNo, name, password }));
   };
 
-  // 로그아웃: 저장해 둔 토큰/사용자 정보를 모두 지운다
   const logout = () => {
     setToken(null);
     localStorage.removeItem(USER_KEY);
     setUser(null);
   };
 
-  // value 로 넘긴 값들을 자식 컴포넌트 어디서든 useAuth() 로 꺼내 쓸 수 있다
+  // value 로 넘긴 값들을 자식 컴포넌트 어디서든 useAuth() 로 꺼내 쓸 수 있음
   return (
     <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>
   );

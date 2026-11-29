@@ -3,11 +3,11 @@
 /* ---- 표 (문제 목록, 제출 내역) ---- */
 table {
   width: 100%;
-  border-collapse: collapse;                   /* 칸 사이 선을 하나로 합침 */
+  border-collapse: collapse;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  overflow: hidden;                            /* 모서리 밖으로 나온 부분 잘라서 둥글게 보이게 */
+  overflow: hidden;
 }
 
 th,
@@ -33,7 +33,7 @@ td a:hover { color: var(--primary); }
 .badge {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;                        /* 알약 모양 */
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -59,7 +59,7 @@ td a:hover { color: var(--primary); }
 /* ---- 문제 상세: 예제 입력/출력을 좌우 2칸으로 ---- */
 .samples {
   display: grid;
-  grid-template-columns: 1fr 1fr;              /* 같은 너비의 두 칸 */
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
@@ -67,18 +67,18 @@ td a:hover { color: var(--primary); }
 .editor {
   display: block;
   width: 100%;
-  box-sizing: border-box;                      /* padding 을 포함해서 너비 계산 */
+  box-sizing: border-box;
   margin: 12px 0;
   padding: 14px 16px;
   background: #0d1424;
   color: #e6edf7;
-  caret-color: var(--highlight);               /* 글자 입력 위치 표시(커서)는 노란색 */
+  caret-color: var(--highlight);
   border: 1px solid #0d1424;
   border-radius: 10px;
-  font-family: var(--mono);                    /* 코드용 고정폭 글꼴 */
+  font-family: var(--mono);
   font-size: 14px;
   line-height: 1.65;
-  resize: vertical;                            /* 세로로만 크기 조절 가능 */
+  resize: vertical;
   tab-size: 4;
 }
 
@@ -143,7 +143,7 @@ td a:hover { color: var(--primary); }
 /* ---- 마이페이지: 내 정보 관리 폼 (입력창 + 버튼을 한 줄로) ---- */
 .inline-form {
   display: flex;
-  flex-wrap: wrap;                             /* 화면이 좁으면 줄바꿈 */
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
@@ -158,7 +158,7 @@ button.danger:hover { background: #a11f1f; }
 /* ---- 마이페이지: 통계 카드 3개를 가로로 ---- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);       /* 같은 너비 3칸 */
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -183,7 +183,7 @@ button.danger:hover { background: #a11f1f; }
   th, td { padding: 10px 8px; }
 }
 
-/* 움직임을 줄이는 설정을 쓰는 사용자에게는 로고 커서 깜빡임을 끈다 */
+/* 움직임을 줄이는 설정을 쓰는 사용자에게는 로고 커서 깜빡임을 끔 */
 @media (prefers-reduced-motion: reduce) {
   .nav .logo::after { animation: none; }
 }

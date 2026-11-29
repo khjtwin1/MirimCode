@@ -1,21 +1,21 @@
-// 제출 내역 API (/api/submissions/...) : 내가 제출한 기록만 조회할 수 있다
+// 제출 내역 API (/api/submissions/...) : 내가 제출한 기록만 조회할 수 있음
 import { Router } from 'express';
 import { db } from '../db.js';
 import { requireAuth } from '../middleware.js';
 
 const router = Router();
 
-// 이 파일의 모든 API 는 로그인이 필요하다 (router.use = 아래 모든 라우트에 미들웨어 적용)
+// 이 파일의 모든 API 는 로그인이 필요함 (router.use = 아래 모든 라우트에 미들웨어 적용)
 router.use(requireAuth);
 
 // GET /api/submissions : 내 제출 내역 (최신순, 최대 100개)
-// 선택: ?problemId=3 을 붙이면 그 문제의 제출만, ?q=합 을 붙이면 제목에 "합"이 들어간 문제의 제출만 보여 준다
+// 선택: ?problemId=3 을 붙이면 그 문제의 제출만, ?q=합 을 붙이면 제목에 "합"이 들어간 문제의 제출만 보여 줌
 router.get('/', function (req, res) {
   const userId = res.locals.userId;
-  const problemId = Number(req.query.problemId); // 없으면 NaN
-  const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''; // 검색어. 없으면 빈 글자
+  const problemId = Number(req.query.problemId);
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-  // 기본 조건은 "내 제출"(user_id). problemId 가 있으면 조건을 하나 더 붙인다
+  // 기본 조건은 "내 제출"(user_id). problemId 가 있으면 조건을 하나 더 붙임
   const params = [userId];
   let extra = '';
 
@@ -25,12 +25,12 @@ router.get('/', function (req, res) {
   }
 
   if (q) {
-    extra += ' AND p.title LIKE ?'; // 제목에 검색어가 포함된 문제 (? 자리에는 아래 params 값이 들어간다)
+    extra += ' AND p.title LIKE ?';
     params.push('%' + q + '%');
   }
 
-  // submissions 에 문제(problems), 언어(languages), 결과(verdicts)를 JOIN 해서 이름/라벨까지 함께 가져온다
-  // (코드 본문은 크기 때문에 목록에서는 가져오지 않고, 아래 상세 API 에서 따로 가져온다)
+  // submissions 에 문제(problems), 언어(languages), 결과(verdicts)를 JOIN 해서 이름/라벨까지 함께 가져옴
+  // (코드 본문은 크기 때문에 목록에서는 가져오지 않고, 아래 상세 API 에서 따로 가져옴)
   const sql = `
     SELECT s.id, s.problem_id, p.title AS problem_title, l.name AS language,
            v.code AS verdict_code, v.label AS verdict_label, s.runtime_ms, s.created_at
@@ -49,7 +49,6 @@ router.get('/', function (req, res) {
       return res.status(500).json({ message: '제출 내역을 불러오지 못했습니다.' });
     }
 
-    // DB 컬럼명(snake_case)을 프론트에서 쓰는 이름(camelCase)으로 바꿔서 보낸다
     const list = [];
 
     for (let i = 0; i < rows.length; i++) {
@@ -74,7 +73,7 @@ router.get('/', function (req, res) {
 router.get('/:id', function (req, res) {
   const userId = res.locals.userId;
 
-  // WHERE 에 user_id 조건도 함께 넣어서, 남의 제출 번호를 입력해도 조회되지 않게 막는다
+  // WHERE 에 user_id 조건도 함께 넣어서, 남의 제출 번호를 입력해도 조회되지 않게 막음
   const sql = 'SELECT id, code FROM submissions WHERE id = ? AND user_id = ?';
 
   db.query(sql, [Number(req.params.id), userId], function (err, rows) {

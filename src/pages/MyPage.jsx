@@ -5,19 +5,17 @@ import { api } from '../api';
 import { useAuth } from '../auth';
 
 export default function MyPage() {
-  const [data, setData] = useState(null); // 서버에서 받은 마이페이지 데이터
+  const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
-  const { logout } = useAuth(); // 로그아웃 (AuthProvider 에서 가져옴)
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
-  // 설정 폼 입력값과 안내 메시지 (메시지는 성공/실패를 구분하려고 { ok, text } 로 저장)
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [withdrawPw, setWithdrawPw] = useState('');
   const [msg, setMsg] = useState(null);
 
-  // 화면이 처음 뜰 때 서버에서 내 정보를 가져온다
   useEffect(() => {
     api
       .get('/me')
@@ -38,20 +36,19 @@ export default function MyPage() {
     }
   };
 
-  // [삭제] 회원 탈퇴: DELETE /api/me (정말 지울지 한 번 더 물어본다)
+  // [삭제] 회원 탈퇴: DELETE /api/me (정말 지울지 한 번 더 물어봄)
   const onWithdraw = async (e) => {
     e.preventDefault();
     if (!window.confirm('정말 탈퇴할까요? 제출 기록이 모두 삭제되고 되돌릴 수 없습니다.')) return;
     try {
       await api.del('/me', { password: withdrawPw });
-      logout(); // 저장된 로그인 정보를 지우고
-      navigate('/login'); // 로그인 화면으로 보낸다
+      logout();
+      navigate('/login');
     } catch (err) {
       setMsg({ ok: false, text: err.message });
     }
   };
 
-  // 에러 / 로딩 중 화면
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p>불러오는 중...</p>;
 
@@ -64,7 +61,6 @@ export default function MyPage() {
   return (
     <div>
       <h2>마이페이지</h2>
-      {/* 내 정보 */}
       <section className="card">
         <p>
           <strong>{user.name}</strong> ({user.studentNo})
@@ -72,7 +68,6 @@ export default function MyPage() {
         <p className="muted">가입일 {new Date(user.createdAt).toLocaleDateString('ko-KR')}</p>
       </section>
 
-      {/* 통계 카드 3개 */}
       <section className="stats">
         <div className="card">
           <div className="num">{stats.solvedCount}</div>
@@ -88,7 +83,6 @@ export default function MyPage() {
         </div>
       </section>
 
-      {/* 정답을 받은 문제 목록 */}
       <section className="card">
         <h3>푼 문제</h3>
         {solved.length === 0 ? (
@@ -107,10 +101,8 @@ export default function MyPage() {
         )}
       </section>
 
-      {/* 내 정보 관리: 수정(비밀번호) / 삭제(회원 탈퇴) */}
       <section className="card">
         <h3>내 정보 관리</h3>
-        {/* msg 가 있으면 성공은 초록, 실패는 빨강으로 표시 */}
         {msg && <p className={msg.ok ? 'ok' : 'error'}>{msg.text}</p>}
 
         <form className="inline-form" onSubmit={onChangePassword}>

@@ -5,22 +5,20 @@ import { useAuth } from '../auth';
 import PasswordInput from '../PasswordInput';
 
 export default function SignupPage() {
-  const { signup } = useAuth(); // AuthProvider 가 만든 signup 함수
+  const { signup } = useAuth();
   const navigate = useNavigate();
 
-  // 입력값과 에러 메시지를 state 로 기억
   const [studentNo, setStudentNo] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  // "가입하기" 버튼을 눌렀을 때 실행
   const onSubmit = async (e) => {
-    e.preventDefault(); // 폼 제출 시 새로고침 방지
+    e.preventDefault();
     setError('');
     try {
-      await signup(studentNo, name, password); // 서버에 가입 요청 (성공하면 자동 로그인)
-      navigate('/'); // 문제 목록으로 이동
+      await signup(studentNo, name, password);
+      navigate('/');
     } catch (err) {
       // 이미 가입된 학번, 비밀번호 너무 짧음 등 서버가 보낸 메시지를 표시
       setError(err instanceof Error ? err.message : '회원가입에 실패했습니다.');

@@ -1,6 +1,6 @@
 /* ===== base.css : 색, 글꼴, 태그 자체의 기본 모양 (body, 링크, 입력창, 버튼 등) ===== */
 
-/* ---- 색 변수: 여기 값만 바꾸면 사이트 전체 색이 바뀐다 (사용할 때는 var(이름)) ---- */
+/* ---- 색 변수: 여기 값만 바꾸면 사이트 전체 색이 바뀜 (사용할 때는 var(이름)) ---- */
 :root {
   --ink: #0f172a;          /* 글자, 상단 메뉴 배경 (아주 진한 남색) */
   --page: #eef1f6;         /* 페이지 배경 (연한 푸른 회색) */
@@ -19,10 +19,10 @@
 
 /* 페이지 전체 기본 설정 */
 body {
-  margin: 0;                                   /* 브라우저 기본 바깥 여백 제거 */
+  margin: 0;
   font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.6;                            /* 줄 간격 */
+  line-height: 1.6;
   background: var(--page);
   color: var(--ink);
 }
@@ -46,7 +46,7 @@ select,
 textarea {
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;                          /* 모서리를 둥글게 */
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
@@ -73,7 +73,7 @@ button {
   font-size: 14px;
   font-weight: 600;
   font-family: inherit;
-  cursor: pointer;                             /* 마우스를 올리면 손가락 모양 */
+  cursor: pointer;
 }
 button:hover { background: var(--primary-dark); }
 
@@ -92,7 +92,7 @@ pre {
   border-radius: 8px;
   font-family: var(--mono);
   font-size: 13px;
-  white-space: pre-wrap;                       /* 줄바꿈은 유지하되 너무 길면 자동으로 접기 */
+  white-space: pre-wrap;
 }
 
 /* 자주 쓰는 글자 스타일 */
