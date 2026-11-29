@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import PasswordInput from '../PasswordInput';
 
 export default function LoginPage() {
   const { login } = useAuth(); // AuthProvider 가 만든 login 함수
@@ -30,8 +31,8 @@ export default function LoginPage() {
       <h2>로그인</h2>
       {/* value + onChange: 입력창의 내용을 항상 state 와 똑같이 유지(제어 컴포넌트) */}
       <input placeholder="학번" value={studentNo} onChange={(e) => setStudentNo(e.target.value)} />
-      <input
-        type="password"
+      {/* 눈 버튼이 달린 비밀번호 입력칸 (PasswordInput.jsx) */}
+      <PasswordInput
         placeholder="비밀번호"
         value={password}
         onChange={(e) => setPassword(e.target.value)}

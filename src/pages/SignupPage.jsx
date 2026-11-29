@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import PasswordInput from '../PasswordInput';
 
 export default function SignupPage() {
   const { signup } = useAuth(); // AuthProvider 가 만든 signup 함수
@@ -31,8 +32,7 @@ export default function SignupPage() {
       <h2>회원가입</h2>
       <input placeholder="학번" value={studentNo} onChange={(e) => setStudentNo(e.target.value)} />
       <input placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} />
-      <input
-        type="password"
+      <PasswordInput
         placeholder="비밀번호 (4자 이상)"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
