@@ -107,13 +107,6 @@ async function judgeAsync(req) {
 }
 
 // 3단계: 다른 파일에서 쓰는 함수. 채점이 끝나면 done 함수를 실행해 줌 (db.query 와 같은 방식)
-// 
-// [왜 이 파일만 async/await 와 Promise 가 있나요?]
-// Judge0 는 인터넷에 있는 다른 서버라서 결과가 바로 오지 않고 몇 초 뒤에 옴
-// JavaScript 는 이렇게 "나중에 도착하는 결과"를 Promise(나중에 결과를 주겠다는 약속)로 다룸
-// - await : 결과가 올 때까지 그 줄에서 기다림
-// - .then(성공일 때 실행할 함수, 실패일 때 실행할 함수) : 약속이 지켜졌을 때 / 깨졌을 때 실행
-// 여기서 Promise 를 callback(done) 으로 바꿔 주기 때문에, routes 파일들은 Promise 없이 쓸 수 있음
 export function judge(req, done) {
   judgeAsync(req).then(
     function (result) {
