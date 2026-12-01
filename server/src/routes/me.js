@@ -9,9 +9,23 @@ const router = Router();
 router.get('/', requireAuth, function (req, res) {
   const userId = res.locals.userId;
 
-  const userSql = 'SELECT id, student_no, name, created_at FROM users WHERE id = ?';
+  // users 와 submissions, verdicts 를 JOIN 해서 내 정보와 제출 통계를 한 번에 가져옴
+  // LEFT JOIN : 제출이 하나도 없는 회원도 결과에 나오도록 함 (그때 s.id 는 NULL 이라 COUNT 가 0)
+  // SUM(v.code = 'AC') : 조건이 참이면 1, 거짓이면 0 이므로 합계 = 정답 개수
+  // COALESCE(..., 0) : 제출이 없어서 결과가 NULL 이면 0 으로 바꿔 줌
+  // GROUP BY : 회원 한 명당 한 줄로 묶음
+  const profileSql = `
+    SELECT u.id, u.student_no, u.name, u.created_at,
+           COUNT(s.id) AS total,
+           COALESCE(SUM(v.code = 'AC'), 0) AS accepted
+    FROM users u
+    LEFT JOIN submissions s ON s.user_id = u.id
+    LEFT JOIN verdicts v ON v.id = s.verdict_id
+    WHERE u.id = ?
+    GROUP BY u.id, u.student_no, u.name, u.created_at
+  `;
 
-  db.query(userSql, [userId], function (err, users) {
+  db.query(profileSql, [userId], function (err, users) {
     if (err) {
       console.log(err);
       return res.status(500).json({ message: '정보를 불러오지 못했습니다.' });
@@ -21,56 +35,38 @@ router.get('/', requireAuth, function (req, res) {
       return res.status(404).json({ message: '사용자를 찾을 수 없습니다.' });
     }
 
-    // 통계: 전체 제출 수(COUNT)와 정답 제출 수
-    // SUM(v.code = 'AC') : 조건이 참이면 1, 거짓이면 0 이므로 합계 = 정답 개수
-    // COALESCE(..., 0) : 제출이 하나도 없어서 결과가 NULL 이면 0 으로 바꿔 줌
-    const statSql = `
-      SELECT COUNT(*) AS total,
-             COALESCE(SUM(v.code = 'AC'), 0) AS accepted
+    // 정답(AC)을 받은 문제 목록. 같은 문제를 여러 번 맞혀도 한 번만 나오도록 DISTINCT 사용
+    const solvedSql = `
+      SELECT DISTINCT p.id, p.title, d.name AS difficulty
       FROM submissions s
       JOIN verdicts v ON v.id = s.verdict_id
-      WHERE s.user_id = ?
+      JOIN problems p ON p.id = s.problem_id
+      JOIN difficulties d ON d.id = p.difficulty_id
+      WHERE s.user_id = ? AND v.code = 'AC'
+      ORDER BY p.id
     `;
 
-    db.query(statSql, [userId], function (err2, stats) {
+    db.query(solvedSql, [userId], function (err2, solved) {
       if (err2) {
         console.log(err2);
         return res.status(500).json({ message: '정보를 불러오지 못했습니다.' });
       }
 
-      // 정답(AC)을 받은 문제 목록. 같은 문제를 여러 번 맞혀도 한 번만 나오도록 DISTINCT 사용
-      const solvedSql = `
-        SELECT DISTINCT p.id, p.title, d.name AS difficulty
-        FROM submissions s
-        JOIN verdicts v ON v.id = s.verdict_id
-        JOIN problems p ON p.id = s.problem_id
-        JOIN difficulties d ON d.id = p.difficulty_id
-        WHERE s.user_id = ? AND v.code = 'AC'
-        ORDER BY p.id
-      `;
+      const user = users[0];
 
-      db.query(solvedSql, [userId], function (err3, solved) {
-        if (err3) {
-          console.log(err3);
-          return res.status(500).json({ message: '정보를 불러오지 못했습니다.' });
-        }
-
-        const user = users[0];
-
-        res.json({
-          user: {
-            id: user.id,
-            studentNo: user.student_no,
-            name: user.name,
-            createdAt: user.created_at,
-          },
-          stats: {
-            totalSubmissions: Number(stats[0].total),
-            acceptedSubmissions: Number(stats[0].accepted),
-            solvedCount: solved.length,
-          },
-          solved: solved,
-        });
+      res.json({
+        user: {
+          id: user.id,
+          studentNo: user.student_no,
+          name: user.name,
+          createdAt: user.created_at,
+        },
+        stats: {
+          totalSubmissions: Number(user.total),
+          acceptedSubmissions: Number(user.accepted),
+          solvedCount: solved.length,
+        },
+        solved: solved,
       });
     });
   });
