@@ -96,13 +96,17 @@ function insertChildren(conn, problemId, body, done) {
 
 // GET /api/admin/problems : 관리용 문제 목록
 router.get('/problems', function (req, res) {
-  // 서브쿼리(SELECT 안의 SELECT)로 문제마다 테스트케이스 수와 제출 수를 셈
+  // problems 와 test_cases 를 JOIN 해서 문제별 테스트케이스 수를 셈 (GROUP BY: 문제 하나당 한 줄로 묶음)
+  // 테스트케이스가 0개인 문제도 나와야 해서 LEFT JOIN 을 사용함
+  // 제출 수는 JOIN 으로 세면 테스트케이스 수만큼 부풀려지므로 서브쿼리(SELECT 안의 SELECT)로 셈
   const sql = `
     SELECT p.id, p.title, d.name AS difficulty, p.created_at AS createdAt,
-           (SELECT COUNT(*) FROM test_cases t WHERE t.problem_id = p.id) AS testCaseCount,
+           COUNT(tc.id) AS testCaseCount,
            (SELECT COUNT(*) FROM submissions s WHERE s.problem_id = p.id) AS submissionCount
     FROM problems p
     JOIN difficulties d ON d.id = p.difficulty_id
+    LEFT JOIN test_cases tc ON tc.problem_id = p.id
+    GROUP BY p.id, d.name, p.created_at
     ORDER BY p.id
   `;
 
